@@ -1,0 +1,39 @@
+# Maven
+target/
+*.jar
+*.war
+*.class
+
+# IDE - Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# IDE - IntelliJ
+.idea/
+*.iml
+
+# Application properties (sensitive data)
+application-local.properties
+application-secrets.properties
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node / React
+node_modules/
+build/
+dist/
+.env
+
+# Uploaded resumes (local storage folder - Step 12 mein banayenge)
+uploads/
+
+# Docker
+*.env
