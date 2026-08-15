@@ -1,39 +1,33 @@
-# Maven
+HELP.md
 target/
-*.jar
-*.war
-*.class
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
 
-# IDE - Eclipse
+### STS ###
+.apt_generated
 .classpath
+.factorypath
 .project
-.settings/
-bin/
+.settings
+.springBeans
+.sts4-cache
 
-# IDE - IntelliJ
-.idea/
+### IntelliJ IDEA ###
+.idea
+*.iws
 *.iml
+*.ipr
 
-# Application properties (sensitive data)
-application-local.properties
-application-secrets.properties
-
-# Logs
-*.log
-logs/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Node / React
-node_modules/
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
 build/
-dist/
-.env
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-# Uploaded resumes (local storage folder - Step 12 mein banayenge)
-uploads/
-
-# Docker
-*.env
+### VS Code ###
+.vscode/
