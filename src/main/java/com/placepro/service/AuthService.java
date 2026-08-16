@@ -1,6 +1,7 @@
 package com.placepro.service;
 
 import com.placepro.dto.LoginRequest;
+import com.placepro.dto.LoginResponse;
 import com.placepro.dto.StudentRegisterRequest;
 import com.placepro.dto.StudentResponse;
 import com.placepro.entity.Student;
@@ -10,6 +11,12 @@ import com.placepro.exception.DuplicateResourceException;
 import com.placepro.exception.InvalidCredentialsException;
 import com.placepro.repository.StudentRepository;
 import com.placepro.repository.UserRepository;
+import com.placepro.security.CustomUserDetails;
+import com.placepro.security.JwtUtil;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,12 +27,17 @@ public class AuthService {
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
 
     public AuthService(UserRepository userRepository, StudentRepository studentRepository,
-                        PasswordEncoder passwordEncoder) {
+                        PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
+                        JwtUtil jwtUtil) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
+        this.jwtUtil = jwtUtil;
     }
 
     @Transactional
@@ -53,19 +65,23 @@ public class AuthService {
         return mapToResponse(savedStudent);
     }
 
-    public StudentResponse login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) {
 
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
+            );
+        } catch (BadCredentialsException e) {
             throw new InvalidCredentialsException("Invalid email or password");
         }
 
-        Student student = studentRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new InvalidCredentialsException("Student profile not found"));
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        User user = userDetails.getUser();
 
-        return mapToResponse(student);
+        String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
+
+        return new LoginResponse(token, "Login successful", user.getRole().name(), user.getEmail());
     }
 
     private StudentResponse mapToResponse(Student student) {

@@ -1,6 +1,7 @@
 package com.placepro.controller;
 
 import com.placepro.dto.LoginRequest;
+import com.placepro.dto.LoginResponse;
 import com.placepro.dto.StudentRegisterRequest;
 import com.placepro.dto.StudentResponse;
 import com.placepro.service.AuthService;
@@ -26,8 +27,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<StudentResponse> login(@Valid @RequestBody LoginRequest request) {
-        StudentResponse response = authService.login(request);
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        LoginResponse response = authService.login(request);
         return ResponseEntity.ok(response);
     }
 }
