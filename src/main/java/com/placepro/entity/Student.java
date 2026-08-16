@@ -8,6 +8,8 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "students")
@@ -39,6 +41,14 @@ public class Student {
 
     @Column(name = "resume_url")
     private String resumeUrl;
+
+    @ManyToMany
+    @JoinTable(
+        name = "student_skills",
+        joinColumns = @JoinColumn(name = "student_id"),
+        inverseJoinColumns = @JoinColumn(name = "skill_id")
+    )
+    private Set<Skill> skills = new HashSet<>();
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
