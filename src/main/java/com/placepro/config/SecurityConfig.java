@@ -27,7 +27,7 @@ public class SecurityConfig {
                     .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/api/auth/register/student", "/api/auth/register/company", "/api/auth/login", "/api/health").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/**", "/api/skills").permitAll()
                     .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
