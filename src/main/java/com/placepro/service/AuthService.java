@@ -1,14 +1,13 @@
 package com.placepro.service;
 
-import com.placepro.dto.LoginRequest;
-import com.placepro.dto.LoginResponse;
-import com.placepro.dto.StudentRegisterRequest;
-import com.placepro.dto.StudentResponse;
+import com.placepro.dto.*;
+import com.placepro.entity.Company;
 import com.placepro.entity.Student;
 import com.placepro.entity.User;
 import com.placepro.enums.Role;
 import com.placepro.exception.DuplicateResourceException;
 import com.placepro.exception.InvalidCredentialsException;
+import com.placepro.repository.CompanyRepository;
 import com.placepro.repository.StudentRepository;
 import com.placepro.repository.UserRepository;
 import com.placepro.security.CustomUserDetails;
@@ -26,15 +25,17 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
+    private final CompanyRepository companyRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
 
     public AuthService(UserRepository userRepository, StudentRepository studentRepository,
-                        PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
-                        JwtUtil jwtUtil) {
+                        CompanyRepository companyRepository, PasswordEncoder passwordEncoder,
+                        AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
+        this.companyRepository = companyRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
@@ -62,7 +63,31 @@ public class AuthService {
         student.setGraduationYear(request.getGraduationYear());
         Student savedStudent = studentRepository.save(student);
 
-        return mapToResponse(savedStudent);
+        return mapToStudentResponse(savedStudent);
+    }
+
+    @Transactional
+    public CompanyResponse registerCompany(CompanyRegisterRequest request) {
+
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new DuplicateResourceException("Email already registered: " + request.getEmail());
+        }
+
+        User user = new User();
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.COMPANY);
+        User savedUser = userRepository.save(user);
+
+        Company company = new Company();
+        company.setUser(savedUser);
+        company.setCompanyName(request.getCompanyName());
+        company.setIndustry(request.getIndustry());
+        company.setWebsite(request.getWebsite());
+        company.setDescription(request.getDescription());
+        Company savedCompany = companyRepository.save(company);
+
+        return mapToCompanyResponse(savedCompany);
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -84,7 +109,7 @@ public class AuthService {
         return new LoginResponse(token, "Login successful", user.getRole().name(), user.getEmail());
     }
 
-    private StudentResponse mapToResponse(Student student) {
+    private StudentResponse mapToStudentResponse(Student student) {
         return new StudentResponse(
                 student.getId(),
                 student.getUser().getEmail(),
@@ -93,6 +118,17 @@ public class AuthService {
                 student.getCgpa(),
                 student.getBranch(),
                 student.getGraduationYear()
+        );
+    }
+
+    private CompanyResponse mapToCompanyResponse(Company company) {
+        return new CompanyResponse(
+                company.getId(),
+                company.getUser().getEmail(),
+                company.getCompanyName(),
+                company.getIndustry(),
+                company.getWebsite(),
+                company.getDescription()
         );
     }
 }

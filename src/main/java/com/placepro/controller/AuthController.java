@@ -1,9 +1,6 @@
 package com.placepro.controller;
 
-import com.placepro.dto.LoginRequest;
-import com.placepro.dto.LoginResponse;
-import com.placepro.dto.StudentRegisterRequest;
-import com.placepro.dto.StudentResponse;
+import com.placepro.dto.*;
 import com.placepro.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,6 +20,12 @@ public class AuthController {
     @PostMapping("/register/student")
     public ResponseEntity<StudentResponse> registerStudent(@Valid @RequestBody StudentRegisterRequest request) {
         StudentResponse response = authService.registerStudent(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/register/company")
+    public ResponseEntity<CompanyResponse> registerCompany(@Valid @RequestBody CompanyRegisterRequest request) {
+        CompanyResponse response = authService.registerCompany(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
