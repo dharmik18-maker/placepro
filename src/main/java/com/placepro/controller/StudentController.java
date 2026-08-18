@@ -1,5 +1,6 @@
 package com.placepro.controller;
 
+import com.placepro.dto.StudentProfileResponse;
 import com.placepro.dto.StudentSkillsRequest;
 import com.placepro.entity.Skill;
 import com.placepro.entity.Student;
@@ -12,9 +13,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/student")
@@ -29,23 +30,48 @@ public class StudentController {
     }
 
     @GetMapping("/profile")
-    public Object getProfile(@AuthenticationPrincipal CustomUserDetails userDetails) {
+    public ResponseEntity<StudentProfileResponse> getProfile(@AuthenticationPrincipal CustomUserDetails userDetails) {
         Student student = studentRepository.findByUserId(userDetails.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Student profile not found"));
-        return student;
+        return ResponseEntity.ok(mapToProfileResponse(student));
     }
 
     @PutMapping("/skills")
     @Transactional
-    public ResponseEntity<Set<Skill>> updateSkills(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                      @RequestBody StudentSkillsRequest request) {
+    public ResponseEntity<Set<String>> updateSkills(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                       @RequestBody StudentSkillsRequest request) {
         Student student = studentRepository.findByUserId(userDetails.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Student profile not found"));
 
         List<Skill> skills = skillRepository.findByNameIn(request.getSkillNames());
-        student.setSkills(new HashSet<>(skills));
-        studentRepository.save(student);
 
-        return ResponseEntity.ok(student.getSkills());
+        student.getSkills().clear();
+        student.getSkills().addAll(skills);
+
+        studentRepository.saveAndFlush(student);
+
+        Set<String> skillNames = student.getSkills().stream()
+                .map(Skill::getName)
+                .collect(Collectors.toSet());
+
+        return ResponseEntity.ok(skillNames);
+    }
+
+    private StudentProfileResponse mapToProfileResponse(Student student) {
+        List<String> skillNames = student.getSkills().stream()
+                .map(Skill::getName)
+                .collect(Collectors.toList());
+
+        return new StudentProfileResponse(
+                student.getId(),
+                student.getUser().getEmail(),
+                student.getFullName(),
+                student.getPhone(),
+                student.getCgpa(),
+                student.getBranch(),
+                student.getGraduationYear(),
+                student.getResumeUrl(),
+                skillNames
+        );
     }
 }
