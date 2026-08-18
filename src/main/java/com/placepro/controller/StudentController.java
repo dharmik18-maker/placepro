@@ -2,6 +2,7 @@ package com.placepro.controller;
 
 import com.placepro.dto.StudentProfileResponse;
 import com.placepro.dto.StudentSkillsRequest;
+import com.placepro.dto.StudentUpdateRequest;
 import com.placepro.entity.Skill;
 import com.placepro.entity.Student;
 import com.placepro.exception.ResourceNotFoundException;
@@ -34,6 +35,23 @@ public class StudentController {
         Student student = studentRepository.findByUserId(userDetails.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Student profile not found"));
         return ResponseEntity.ok(mapToProfileResponse(student));
+    }
+
+    @PutMapping("/profile")
+    @Transactional
+    public ResponseEntity<StudentProfileResponse> updateProfile(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                                   @RequestBody StudentUpdateRequest request) {
+        Student student = studentRepository.findByUserId(userDetails.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("Student profile not found"));
+
+        if (request.getFullName() != null) student.setFullName(request.getFullName());
+        if (request.getPhone() != null) student.setPhone(request.getPhone());
+        if (request.getCgpa() != null) student.setCgpa(request.getCgpa());
+        if (request.getBranch() != null) student.setBranch(request.getBranch());
+        if (request.getGraduationYear() != null) student.setGraduationYear(request.getGraduationYear());
+
+        Student updated = studentRepository.save(student);
+        return ResponseEntity.ok(mapToProfileResponse(updated));
     }
 
     @PutMapping("/skills")
