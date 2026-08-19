@@ -1,8 +1,10 @@
 package com.placepro.controller;
 
+import com.placepro.dto.EligibilityResponse;
 import com.placepro.dto.JobRequest;
 import com.placepro.dto.JobResponse;
 import com.placepro.security.CustomUserDetails;
+import com.placepro.service.EligibilityService;
 import com.placepro.service.JobService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,9 +19,11 @@ import java.util.List;
 public class JobController {
 
     private final JobService jobService;
+    private final EligibilityService eligibilityService;
 
-    public JobController(JobService jobService) {
+    public JobController(JobService jobService, EligibilityService eligibilityService) {
         this.jobService = jobService;
+        this.eligibilityService = eligibilityService;
     }
 
     @PostMapping
@@ -57,5 +61,12 @@ public class JobController {
     @GetMapping("/my-jobs")
     public ResponseEntity<List<JobResponse>> getMyJobs(@AuthenticationPrincipal CustomUserDetails userDetails) {
         return ResponseEntity.ok(jobService.getJobsByCompany(userDetails.getUserId()));
+    }
+
+    @GetMapping("/{jobId}/eligibility")
+    public ResponseEntity<EligibilityResponse> checkEligibility(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                                   @PathVariable Long jobId) {
+        EligibilityResponse response = eligibilityService.checkEligibility(userDetails.getUserId(), jobId);
+        return ResponseEntity.ok(response);
     }
 }
