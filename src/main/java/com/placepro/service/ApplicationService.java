@@ -1,5 +1,6 @@
 package com.placepro.service;
 
+import com.placepro.dto.ApplicantDetailResponse;
 import com.placepro.dto.ApplicationResponse;
 import com.placepro.dto.EligibilityResponse;
 import com.placepro.entity.Application;
@@ -121,6 +122,40 @@ public class ApplicationService {
         return applicationRepository.findByJobId(jobId).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+    }
+
+    public List<ApplicantDetailResponse> getApplicantDetailsForJob(Long userId, Long jobId) {
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
+
+        if (!job.getCompany().getUser().getId().equals(userId)) {
+            throw new UnauthorizedException("You do not have permission to view applicants for this job");
+        }
+
+        return applicationRepository.findByJobId(jobId).stream()
+                .map(this::mapToApplicantDetail)
+                .collect(Collectors.toList());
+    }
+
+    private ApplicantDetailResponse mapToApplicantDetail(Application application) {
+        Student student = application.getStudent();
+        List<String> skillNames = student.getSkills().stream()
+                .map(skill -> skill.getName())
+                .collect(Collectors.toList());
+
+        return new ApplicantDetailResponse(
+                application.getId(),
+                application.getStatus().name(),
+                application.getAppliedAt(),
+                student.getId(),
+                student.getFullName(),
+                student.getUser().getEmail(),
+                student.getPhone(),
+                student.getCgpa(),
+                student.getBranch(),
+                student.getGraduationYear(),
+                skillNames
+        );
     }
 
     private ApplicationResponse mapToResponse(Application application) {

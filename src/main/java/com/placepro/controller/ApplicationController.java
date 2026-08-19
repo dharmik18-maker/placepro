@@ -1,5 +1,6 @@
 package com.placepro.controller;
 
+import com.placepro.dto.ApplicantDetailResponse;
 import com.placepro.dto.ApplicationResponse;
 import com.placepro.dto.ApplicationStatusUpdateRequest;
 import com.placepro.security.CustomUserDetails;
@@ -45,5 +46,11 @@ public class ApplicationController {
                                                                @Valid @RequestBody ApplicationStatusUpdateRequest request) {
         ApplicationResponse response = applicationService.updateStatus(userDetails.getUserId(), applicationId, request.getStatus());
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/api/jobs/{jobId}/applicants")
+    public ResponseEntity<List<ApplicantDetailResponse>> getApplicantDetails(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                                                @PathVariable Long jobId) {
+        return ResponseEntity.ok(applicationService.getApplicantDetailsForJob(userDetails.getUserId(), jobId));
     }
 }
