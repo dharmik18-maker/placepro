@@ -16,7 +16,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,6 +30,15 @@ public class ApplicationService {
     private final StudentRepository studentRepository;
     private final JobRepository jobRepository;
     private final EligibilityService eligibilityService;
+
+    private static final Map<ApplicationStatus, Set<ApplicationStatus>> VALID_TRANSITIONS = new EnumMap<>(ApplicationStatus.class);
+
+    static {
+        VALID_TRANSITIONS.put(ApplicationStatus.APPLIED, EnumSet.of(ApplicationStatus.SHORTLISTED, ApplicationStatus.REJECTED));
+        VALID_TRANSITIONS.put(ApplicationStatus.SHORTLISTED, EnumSet.of(ApplicationStatus.SELECTED, ApplicationStatus.REJECTED));
+        VALID_TRANSITIONS.put(ApplicationStatus.SELECTED, EnumSet.noneOf(ApplicationStatus.class));
+        VALID_TRANSITIONS.put(ApplicationStatus.REJECTED, EnumSet.noneOf(ApplicationStatus.class));
+    }
 
     public ApplicationService(ApplicationRepository applicationRepository, StudentRepository studentRepository,
                                JobRepository jobRepository, EligibilityService eligibilityService) {
@@ -63,6 +76,29 @@ public class ApplicationService {
 
         Application saved = applicationRepository.save(application);
         return mapToResponse(saved);
+    }
+
+    @Transactional
+    public ApplicationResponse updateStatus(Long userId, Long applicationId, ApplicationStatus newStatus) {
+        Application application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
+
+        if (!application.getJob().getCompany().getUser().getId().equals(userId)) {
+            throw new UnauthorizedException("You do not have permission to update this application");
+        }
+
+        ApplicationStatus currentStatus = application.getStatus();
+        Set<ApplicationStatus> allowedNextStatuses = VALID_TRANSITIONS.get(currentStatus);
+
+        if (!allowedNextStatuses.contains(newStatus)) {
+            throw new IllegalStateException(String.format(
+                    "Invalid status transition: cannot change status from %s to %s",
+                    currentStatus, newStatus));
+        }
+
+        application.setStatus(newStatus);
+        Application updated = applicationRepository.save(application);
+        return mapToResponse(updated);
     }
 
     public List<ApplicationResponse> getMyApplications(Long userId) {

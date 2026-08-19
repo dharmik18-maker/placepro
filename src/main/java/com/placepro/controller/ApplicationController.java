@@ -1,8 +1,10 @@
 package com.placepro.controller;
 
 import com.placepro.dto.ApplicationResponse;
+import com.placepro.dto.ApplicationStatusUpdateRequest;
 import com.placepro.security.CustomUserDetails;
 import com.placepro.service.ApplicationService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,5 +37,13 @@ public class ApplicationController {
     public ResponseEntity<List<ApplicationResponse>> getApplicationsForJob(@AuthenticationPrincipal CustomUserDetails userDetails,
                                                                              @PathVariable Long jobId) {
         return ResponseEntity.ok(applicationService.getApplicationsForJob(userDetails.getUserId(), jobId));
+    }
+
+    @PutMapping("/api/applications/{applicationId}/status")
+    public ResponseEntity<ApplicationResponse> updateStatus(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                               @PathVariable Long applicationId,
+                                                               @Valid @RequestBody ApplicationStatusUpdateRequest request) {
+        ApplicationResponse response = applicationService.updateStatus(userDetails.getUserId(), applicationId, request.getStatus());
+        return ResponseEntity.ok(response);
     }
 }
