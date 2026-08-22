@@ -3,12 +3,14 @@ package com.placepro.controller;
 import com.placepro.dto.ApplicationResponse;
 import com.placepro.dto.CompanyResponse;
 import com.placepro.dto.JobResponse;
+import com.placepro.dto.PlacementStatisticsResponse;
 import com.placepro.dto.StudentProfileResponse;
 import com.placepro.entity.Application;
 import com.placepro.entity.Company;
 import com.placepro.entity.Job;
 import com.placepro.entity.Skill;
 import com.placepro.entity.Student;
+import com.placepro.enums.ApplicationStatus;
 import com.placepro.repository.ApplicationRepository;
 import com.placepro.repository.CompanyRepository;
 import com.placepro.repository.JobRepository;
@@ -68,6 +70,27 @@ public class AdminController {
                 .map(this::mapToApplicationResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(applications);
+    }
+
+    @GetMapping("/statistics")
+    public ResponseEntity<PlacementStatisticsResponse> getStatistics() {
+        long totalStudents = studentRepository.count();
+        long totalCompanies = companyRepository.count();
+        long totalJobs = jobRepository.count();
+
+        List<Application> allApplications = applicationRepository.findAll();
+        long totalApplications = allApplications.size();
+        long totalSelected = allApplications.stream().filter(a -> a.getStatus() == ApplicationStatus.SELECTED).count();
+        long totalRejected = allApplications.stream().filter(a -> a.getStatus() == ApplicationStatus.REJECTED).count();
+        long totalShortlisted = allApplications.stream().filter(a -> a.getStatus() == ApplicationStatus.SHORTLISTED).count();
+        long totalApplied = allApplications.stream().filter(a -> a.getStatus() == ApplicationStatus.APPLIED).count();
+
+        PlacementStatisticsResponse stats = new PlacementStatisticsResponse(
+                totalStudents, totalCompanies, totalJobs, totalApplications,
+                totalSelected, totalRejected, totalShortlisted, totalApplied
+        );
+
+        return ResponseEntity.ok(stats);
     }
 
     private StudentProfileResponse mapToStudentResponse(Student student) {
