@@ -9,12 +9,16 @@ import com.placepro.exception.ResourceNotFoundException;
 import com.placepro.repository.SkillRepository;
 import com.placepro.repository.StudentRepository;
 import com.placepro.security.CustomUserDetails;
+import com.placepro.service.FileStorageService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -24,10 +28,13 @@ public class StudentController {
 
     private final StudentRepository studentRepository;
     private final SkillRepository skillRepository;
+    private final FileStorageService fileStorageService;
 
-    public StudentController(StudentRepository studentRepository, SkillRepository skillRepository) {
+    public StudentController(StudentRepository studentRepository, SkillRepository skillRepository,
+                              FileStorageService fileStorageService) {
         this.studentRepository = studentRepository;
         this.skillRepository = skillRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     @GetMapping("/profile")
@@ -73,6 +80,22 @@ public class StudentController {
                 .collect(Collectors.toSet());
 
         return ResponseEntity.ok(skillNames);
+    }
+
+    @PostMapping("/resume")
+    public ResponseEntity<Map<String, String>> uploadResume(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                               @RequestParam("file") MultipartFile file) {
+        Student student = studentRepository.findByUserId(userDetails.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("Student profile not found"));
+
+        String filePath = fileStorageService.storeResume(file, student.getId());
+        student.setResumeUrl(filePath);
+        studentRepository.save(student);
+
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Resume uploaded successfully");
+        response.put("resumeUrl", filePath);
+        return ResponseEntity.ok(response);
     }
 
     private StudentProfileResponse mapToProfileResponse(Student student) {
