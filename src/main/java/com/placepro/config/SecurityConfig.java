@@ -26,7 +26,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                     .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/api/auth/register/student", "/api/auth/register/company", "/api/auth/login", "/api/health").permitAll()
+            		.requestMatchers("/api/auth/register/student", "/api/auth/register/company", "/api/auth/register/admin", "/api/auth/login", "/api/health").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/**", "/api/skills").permitAll()
                     .anyRequest().authenticated()
             )
