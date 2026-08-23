@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Jobs - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Available Jobs</h2>
+        </div>
+
+        <div id="alertBox"></div>
+        <div id="jobsList">Loading jobs...</div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/student.js"></script>
+    <script>
+        requireAuth(["STUDENT"]);
+        document.getElementById("navbarContainer").innerHTML = renderNavbar("jobs");
+
+        async function loadJobs() {
+            const jobsList = document.getElementById("jobsList");
+            try {
+                const jobs = await apiRequest("/jobs");
+
+                if (jobs.length === 0) {
+                    jobsList.innerHTML = "<div class='card text-center'>No jobs available right now.</div>";
+                    return;
+                }
+
+                jobsList.innerHTML = jobs.map(job => `
+                    <div class="job-card">
+                        <h3>${job.title}</h3>
+                        <div class="company-name">${job.companyName}</div>
+                        <div class="job-meta">
+                            <span>📍 ${job.location || "Not specified"}</span>
+                            <span>💰 ${job.salary ? "₹" + job.salary : "Not disclosed"}</span>
+                            <span>🎓 ${job.branch || "Any branch"}</span>
+                            <span>📅 Deadline: ${job.deadline || "Not specified"}</span>
+                        </div>
+                        <p style="font-size: 14px; color: #555; margin-bottom: 15px;">${job.description || ""}</p>
+                        <button class="btn" onclick="checkEligibility(${job.id})">Check Eligibility</button>
+                        <button class="btn btn-success" onclick="applyForJob(${job.id})" style="margin-left: 10px;">Apply Now</button>
+                        <div id="eligibility-${job.id}" class="mt-20"></div>
+                    </div>
+                `).join("");
+
+            } catch (err) {
+                jobsList.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        async function checkEligibility(jobId) {
+            const resultBox = document.getElementById(`eligibility-${jobId}`);
+            resultBox.innerHTML = "Checking...";
+            try {
+                const result = await apiRequest(`/jobs/${jobId}/eligibility`);
+                if (result.eligible) {
+                    resultBox.innerHTML = `<div class="alert alert-success">✅ You are eligible for this job!</div>`;
+                } else {
+                    resultBox.innerHTML = `<div class="alert alert-error">❌ Not eligible:<br>${result.reasons.join("<br>")}</div>`;
+                }
+            } catch (err) {
+                resultBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        async function applyForJob(jobId) {
+            const resultBox = document.getElementById(`eligibility-${jobId}`);
+            try {
+                await apiRequest(`/jobs/${jobId}/apply`, "POST");
+                resultBox.innerHTML = `<div class="alert alert-success">🎉 Applied successfully!</div>`;
+            } catch (err) {
+                resultBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        loadJobs();
+    </script>
+</body>
+</html>

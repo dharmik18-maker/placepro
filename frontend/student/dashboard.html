@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Welcome, <span id="userName">Student</span>! 👋</h2>
+            <p style="color: #7f8c8d; margin-top: 5px;">Here's your placement journey at a glance.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="number" id="cgpaValue">-</div>
+                <div class="label">CGPA</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="applicationsCount">-</div>
+                <div class="label">Applications</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="skillsCount">-</div>
+                <div class="label">Skills Added</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="projectsCount">-</div>
+                <div class="label">Projects</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Quick Actions</h3>
+            <div class="mt-20">
+                <a href="jobs.html" class="btn">Browse Jobs</a>
+                <a href="profile.html" class="btn btn-secondary" style="margin-left: 10px;">Update Profile</a>
+                <a href="applications.html" class="btn btn-secondary" style="margin-left: 10px;">My Applications</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/student.js"></script>
+    <script>
+        requireAuth(["STUDENT"]);
+        document.getElementById("navbarContainer").innerHTML = renderNavbar("dashboard");
+        document.getElementById("userName").textContent = getEmail();
+
+        async function loadDashboard() {
+            try {
+                const profile = await apiRequest("/student/profile");
+                document.getElementById("cgpaValue").textContent = profile.cgpa || "-";
+                document.getElementById("skillsCount").textContent = profile.skills.length;
+                document.getElementById("userName").textContent = profile.fullName;
+
+                const applications = await apiRequest("/student/applications");
+                document.getElementById("applicationsCount").textContent = applications.length;
+
+                const projects = await apiRequest("/student/projects");
+                document.getElementById("projectsCount").textContent = projects.length;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>
