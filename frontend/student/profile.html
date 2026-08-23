@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>My Profile</h2>
+        </div>
+
+        <div id="alertBox"></div>
+
+        <div class="card">
+            <h3>Basic Information</h3>
+            <form id="profileForm" class="mt-20">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName">
+                </div>
+                <div class="form-group">
+                    <label>Email (cannot be changed)</label>
+                    <input type="email" id="email" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="phone">
+                </div>
+                <div class="form-group">
+                    <label>CGPA</label>
+                    <input type="number" step="0.01" id="cgpa" min="0" max="10">
+                </div>
+                <div class="form-group">
+                    <label>Branch</label>
+                    <input type="text" id="branch">
+                </div>
+                <div class="form-group">
+                    <label>Graduation Year</label>
+                    <input type="number" id="graduationYear">
+                </div>
+                <button type="submit" class="btn">Update Profile</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Skills</h3>
+            <p style="font-size: 13px; color: #7f8c8d; margin: 10px 0;">Enter skills separated by commas (e.g. Java, SQL, Spring Boot)</p>
+            <form id="skillsForm">
+                <div class="form-group">
+                    <input type="text" id="skillsInput" placeholder="Java, SQL, Spring Boot">
+                </div>
+                <button type="submit" class="btn">Update Skills</button>
+            </form>
+            <div id="currentSkills" class="mt-20"></div>
+        </div>
+
+        <div class="card">
+            <h3>Resume</h3>
+            <div id="resumeStatus" class="mt-20"></div>
+            <form id="resumeForm" class="mt-20">
+                <div class="form-group">
+                    <input type="file" id="resumeFile" accept=".pdf,.doc,.docx">
+                </div>
+                <button type="submit" class="btn">Upload Resume</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/student.js"></script>
+    <script>
+        requireAuth(["STUDENT"]);
+        document.getElementById("navbarContainer").innerHTML = renderNavbar("profile");
+
+        const alertBox = document.getElementById("alertBox");
+
+        async function loadProfile() {
+            try {
+                const profile = await apiRequest("/student/profile");
+                document.getElementById("fullName").value = profile.fullName || "";
+                document.getElementById("email").value = profile.email || "";
+                document.getElementById("phone").value = profile.phone || "";
+                document.getElementById("cgpa").value = profile.cgpa || "";
+                document.getElementById("branch").value = profile.branch || "";
+                document.getElementById("graduationYear").value = profile.graduationYear || "";
+
+                document.getElementById("currentSkills").innerHTML = profile.skills.length > 0
+                    ? "Current skills: <strong>" + profile.skills.join(", ") + "</strong>"
+                    : "No skills added yet.";
+
+                document.getElementById("resumeStatus").innerHTML = profile.resumeUrl
+                    ? `<div class="alert alert-success">✅ Resume uploaded</div>`
+                    : `<div class="alert alert-error">No resume uploaded yet</div>`;
+
+            } catch (err) {
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        document.getElementById("profileForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            alertBox.innerHTML = "";
+            try {
+                await apiRequest("/student/profile", "PUT", {
+                    fullName: document.getElementById("fullName").value,
+                    phone: document.getElementById("phone").value,
+                    cgpa: parseFloat(document.getElementById("cgpa").value) || null,
+                    branch: document.getElementById("branch").value,
+                    graduationYear: parseInt(document.getElementById("graduationYear").value)
+                });
+                alertBox.innerHTML = `<div class="alert alert-success">Profile updated successfully!</div>`;
+                loadProfile();
+            } catch (err) {
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        });
+
+        document.getElementById("skillsForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            alertBox.innerHTML = "";
+            const skillNames = document.getElementById("skillsInput").value
+                .split(",")
+                .map(s => s.trim())
+                .filter(s => s.length > 0);
+
+            try {
+                await apiRequest("/student/skills", "PUT", { skillNames });
+                alertBox.innerHTML = `<div class="alert alert-success">Skills updated successfully!</div>`;
+                loadProfile();
+            } catch (err) {
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        });
+
+        document.getElementById("resumeForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            alertBox.innerHTML = "";
+            const fileInput = document.getElementById("resumeFile");
+            if (!fileInput.files[0]) {
+                alertBox.innerHTML = `<div class="alert alert-error">Please select a file</div>`;
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            try {
+                await apiRequest("/student/resume", "POST", formData, true);
+                alertBox.innerHTML = `<div class="alert alert-success">Resume uploaded successfully!</div>`;
+                loadProfile();
+            } catch (err) {
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        });
+
+        loadProfile();
+    </script>
+</body>
+</html>

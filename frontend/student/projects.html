@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Projects - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>My Projects</h2>
+        </div>
+
+        <div id="alertBox"></div>
+
+        <div class="card">
+            <h3>Add New Project</h3>
+            <form id="projectForm" class="mt-20">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tech Stack</label>
+                    <input type="text" id="techStack" placeholder="e.g. Java, Spring Boot, PostgreSQL">
+                </div>
+                <div class="form-group">
+                    <label>Project Link</label>
+                    <input type="text" id="projectLink" placeholder="https://github.com/...">
+                </div>
+                <button type="submit" class="btn">Add Project</button>
+            </form>
+        </div>
+
+        <div id="projectsList"></div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/student.js"></script>
+    <script>
+        requireAuth(["STUDENT"]);
+        document.getElementById("navbarContainer").innerHTML = renderNavbar("projects");
+
+        const alertBox = document.getElementById("alertBox");
+
+        async function loadProjects() {
+            const container = document.getElementById("projectsList");
+            try {
+                const projects = await apiRequest("/student/projects");
+
+                if (projects.length === 0) {
+                    container.innerHTML = "<div class='card text-center'>No projects added yet.</div>";
+                    return;
+                }
+
+                container.innerHTML = projects.map(p => `
+                    <div class="card">
+                        <h3>${p.title}</h3>
+                        <p style="color: #555; margin: 10px 0;">${p.description || ""}</p>
+                        <p style="font-size: 13px; color: #7f8c8d;">🛠️ ${p.techStack || "Not specified"}</p>
+                        ${p.projectLink ? `<p style="font-size: 13px; margin-top: 5px;"><a href="${p.projectLink}" target="_blank">${p.projectLink}</a></p>` : ""}
+                        <button class="btn btn-danger" style="margin-top: 10px;" onclick="deleteProject(${p.id})">Delete</button>
+                    </div>
+                `).join("");
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        document.getElementById("projectForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            alertBox.innerHTML = "";
+
+            const payload = {
+                title: document.getElementById("title").value,
+                description: document.getElementById("description").value,
+                techStack: document.getElementById("techStack").value,
+                projectLink: document.getElementById("projectLink").value
+            };
+
+            try {
+                await apiRequest("/student/projects", "POST", payload);
+                alertBox.innerHTML = `<div class="alert alert-success">Project added successfully!</div>`;
+                document.getElementById("projectForm").reset();
+                loadProjects();
+            } catch (err) {
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        });
+
+        async function deleteProject(id) {
+            if (!confirm("Are you sure you want to delete this project?")) return;
+            try {
+                await apiRequest(`/student/projects/${id}`, "DELETE");
+                loadProjects();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        loadProjects();
+    </script>
+</body>
+</html>
