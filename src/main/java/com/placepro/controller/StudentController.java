@@ -10,6 +10,7 @@ import com.placepro.repository.SkillRepository;
 import com.placepro.repository.StudentRepository;
 import com.placepro.security.CustomUserDetails;
 import com.placepro.service.FileStorageService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +48,7 @@ public class StudentController {
     @PutMapping("/profile")
     @Transactional
     public ResponseEntity<StudentProfileResponse> updateProfile(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                                   @RequestBody StudentUpdateRequest request) {
+                                                                   @Valid @RequestBody StudentUpdateRequest request) {
         Student student = studentRepository.findByUserId(userDetails.getUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Student profile not found"));
 

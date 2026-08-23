@@ -4,6 +4,7 @@ import com.placepro.dto.CompanyResponse;
 import com.placepro.dto.CompanyUpdateRequest;
 import com.placepro.security.CustomUserDetails;
 import com.placepro.service.CompanyService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +27,7 @@ public class CompanyController {
 
     @PutMapping("/profile")
     public ResponseEntity<CompanyResponse> updateProfile(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                            @RequestBody CompanyUpdateRequest request) {
+                                                            @Valid @RequestBody CompanyUpdateRequest request) {
         CompanyResponse response = companyService.updateProfile(userDetails.getUserId(), request);
         return ResponseEntity.ok(response);
     }
