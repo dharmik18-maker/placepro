@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Students - Admin - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>All Students</h2>
+        </div>
+        <div id="studentsList">Loading...</div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        requireAuth(["ADMIN"]);
+        document.getElementById("navbarContainer").innerHTML = renderAdminNavbar("students");
+
+        async function loadStudents() {
+            const container = document.getElementById("studentsList");
+            try {
+                const students = await apiRequest("/admin/students");
+
+                if (students.length === 0) {
+                    container.innerHTML = "<div class='card text-center'>No students registered yet.</div>";
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="card">
+                        <table>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Branch</th>
+                                <th>CGPA</th>
+                                <th>Year</th>
+                                <th>Skills</th>
+                            </tr>
+                            ${students.map(s => `
+                                <tr>
+                                    <td>${s.fullName}</td>
+                                    <td>${s.email}</td>
+                                    <td>${s.branch || "-"}</td>
+                                    <td>${s.cgpa || "-"}</td>
+                                    <td>${s.graduationYear || "-"}</td>
+                                    <td>${s.skills.length > 0 ? s.skills.join(", ") : "-"}</td>
+                                </tr>
+                            `).join("")}
+                        </table>
+                    </div>
+                `;
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        loadStudents();
+    </script>
+</body>
+</html>

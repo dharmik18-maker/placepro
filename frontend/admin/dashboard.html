@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Admin Dashboard 👑</h2>
+            <p style="color: #7f8c8d; margin-top: 5px;">Overview of the entire placement system.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="number" id="totalStudents">-</div>
+                <div class="label">Total Students</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalCompanies">-</div>
+                <div class="label">Total Companies</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalJobs">-</div>
+                <div class="label">Total Jobs</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalApplications">-</div>
+                <div class="label">Total Applications</div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="number" id="totalApplied">-</div>
+                <div class="label">Applied</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalShortlisted">-</div>
+                <div class="label">Shortlisted</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalSelected">-</div>
+                <div class="label">Selected</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalRejected">-</div>
+                <div class="label">Rejected</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        requireAuth(["ADMIN"]);
+        document.getElementById("navbarContainer").innerHTML = renderAdminNavbar("dashboard");
+
+        async function loadStatistics() {
+            try {
+                const stats = await apiRequest("/admin/statistics");
+                document.getElementById("totalStudents").textContent = stats.totalStudents;
+                document.getElementById("totalCompanies").textContent = stats.totalCompanies;
+                document.getElementById("totalJobs").textContent = stats.totalJobs;
+                document.getElementById("totalApplications").textContent = stats.totalApplications;
+                document.getElementById("totalApplied").textContent = stats.totalApplied;
+                document.getElementById("totalShortlisted").textContent = stats.totalShortlisted;
+                document.getElementById("totalSelected").textContent = stats.totalSelected;
+                document.getElementById("totalRejected").textContent = stats.totalRejected;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        loadStatistics();
+    </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Jobs - Admin - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>All Jobs</h2>
+        </div>
+        <div id="jobsList">Loading...</div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        requireAuth(["ADMIN"]);
+        document.getElementById("navbarContainer").innerHTML = renderAdminNavbar("jobs");
+
+        async function loadJobs() {
+            const container = document.getElementById("jobsList");
+            try {
+                const jobs = await apiRequest("/admin/jobs");
+
+                if (jobs.length === 0) {
+                    container.innerHTML = "<div class='card text-center'>No jobs posted yet.</div>";
+                    return;
+                }
+
+                container.innerHTML = jobs.map(job => `
+                    <div class="job-card">
+                        <h3>${job.title}</h3>
+                        <div class="company-name">${job.companyName}</div>
+                        <div class="job-meta">
+                            <span>📍 ${job.location || "Not specified"}</span>
+                            <span>💰 ${job.salary ? "₹" + job.salary : "Not disclosed"}</span>
+                            <span>🎓 ${job.branch || "Any branch"}</span>
+                            <span>📅 Deadline: ${job.deadline || "Not specified"}</span>
+                        </div>
+                    </div>
+                `).join("");
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        loadJobs();
+    </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Applications - Admin - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>All Applications</h2>
+        </div>
+        <div id="applicationsList">Loading...</div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        requireAuth(["ADMIN"]);
+        document.getElementById("navbarContainer").innerHTML = renderAdminNavbar("applications");
+
+        function getStatusBadgeClass(status) {
+            const map = {
+                APPLIED: "badge-applied",
+                SHORTLISTED: "badge-shortlisted",
+                SELECTED: "badge-selected",
+                REJECTED: "badge-rejected"
+            };
+            return map[status] || "badge-applied";
+        }
+
+        async function loadApplications() {
+            const container = document.getElementById("applicationsList");
+            try {
+                const applications = await apiRequest("/admin/applications");
+
+                if (applications.length === 0) {
+                    container.innerHTML = "<div class='card text-center'>No applications yet.</div>";
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="card">
+                        <table>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th>Applied On</th>
+                            </tr>
+                            ${applications.map(a => `
+                                <tr>
+                                    <td>${a.jobTitle}</td>
+                                    <td>${a.companyName}</td>
+                                    <td>${a.studentName}</td>
+                                    <td><span class="badge ${getStatusBadgeClass(a.status)}">${a.status}</span></td>
+                                    <td>${new Date(a.appliedAt).toLocaleDateString()}</td>
+                                </tr>
+                            `).join("")}
+                        </table>
+                    </div>
+                `;
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        loadApplications();
+    </script>
+</body>
+</html>
