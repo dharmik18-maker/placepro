@@ -20,7 +20,7 @@ function logout() {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     localStorage.removeItem("email");
-    window.location.href = "/frontend/index.html";
+    window.location.href = "/index.html";
 }
 
 async function apiRequest(endpoint, method = "GET", body = null, isFormData = false) {
@@ -58,12 +58,12 @@ async function apiRequest(endpoint, method = "GET", body = null, isFormData = fa
 
 function requireAuth(allowedRoles) {
     if (!isLoggedIn()) {
-        window.location.href = "/frontend/login.html";
+        window.location.href = "/login.html";
         return;
     }
     const role = getRole();
     if (allowedRoles && !allowedRoles.includes(role)) {
         alert("You do not have access to this page");
-        window.location.href = "/frontend/index.html";
+        window.location.href = "/index.html";
     }
 }

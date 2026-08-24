@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Company Dashboard - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Welcome, <span id="companyName">Company</span>! 👋</h2>
+            <p style="color: #7f8c8d; margin-top: 5px;">Manage your job postings and applicants here.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="number" id="jobsCount">-</div>
+                <div class="label">Jobs Posted</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalApplicants">-</div>
+                <div class="label">Total Applicants</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Quick Actions</h3>
+            <div class="mt-20">
+                <a href="create-job.html" class="btn">Post New Job</a>
+                <a href="my-jobs.html" class="btn btn-secondary" style="margin-left: 10px;">View My Jobs</a>
+                <a href="profile.html" class="btn btn-secondary" style="margin-left: 10px;">Company Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/company.js"></script>
+    <script>
+        requireAuth(["COMPANY"]);
+        document.getElementById("navbarContainer").innerHTML = renderCompanyNavbar("dashboard");
+
+        async function loadDashboard() {
+            try {
+                const profile = await apiRequest("/company/profile");
+                document.getElementById("companyName").textContent = profile.companyName;
+
+                const jobs = await apiRequest("/jobs/my-jobs");
+                document.getElementById("jobsCount").textContent = jobs.length;
+
+                let totalApplicants = 0;
+                for (const job of jobs) {
+                    const applicants = await apiRequest(`/jobs/${job.id}/applications`);
+                    totalApplicants += applicants.length;
+                }
+                document.getElementById("totalApplicants").textContent = totalApplicants;
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

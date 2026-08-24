@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Company Profile - PlacePro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="navbarContainer"></div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Company Profile</h2>
+        </div>
+
+        <div id="alertBox"></div>
+
+        <div class="card">
+            <form id="profileForm" class="mt-20">
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" id="companyName">
+                </div>
+                <div class="form-group">
+                    <label>Email (cannot be changed)</label>
+                    <input type="email" id="email" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Industry</label>
+                    <input type="text" id="industry">
+                </div>
+                <div class="form-group">
+                    <label>Website</label>
+                    <input type="text" id="website">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn">Update Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/company.js"></script>
+    <script>
+        requireAuth(["COMPANY"]);
+        document.getElementById("navbarContainer").innerHTML = renderCompanyNavbar("profile");
+
+        const alertBox = document.getElementById("alertBox");
+
+        async function loadProfile() {
+            try {
+                const profile = await apiRequest("/company/profile");
+                document.getElementById("companyName").value = profile.companyName || "";
+                document.getElementById("email").value = profile.email || "";
+                document.getElementById("industry").value = profile.industry || "";
+                document.getElementById("website").value = profile.website || "";
+                document.getElementById("description").value = profile.description || "";
+            } catch (err) {
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        document.getElementById("profileForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            alertBox.innerHTML = "";
+            try {
+                await apiRequest("/company/profile", "PUT", {
+                    companyName: document.getElementById("companyName").value,
+                    industry: document.getElementById("industry").value,
+                    website: document.getElementById("website").value,
+                    description: document.getElementById("description").value
+                });
+                alertBox.innerHTML = `<div class="alert alert-success">Profile updated successfully!</div>`;
+            } catch (err) {
+                alertBox.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        });
+
+        loadProfile();
+    </script>
+</body>
+</html>
